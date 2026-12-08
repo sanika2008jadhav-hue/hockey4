@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOCKEYVERSE | Interactive Hockey World</title>
+
+<style>
+:root {
+  --green:#073b2b;
+  --lime:#b7efc5;
+  --gold:#f5c75e;
+  --paper:#f3f7f2;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--paper);
+  color:#173b2b;
+}
+header {
+  background:linear-gradient(120deg,#04271d,#13734b);
+  color:white;
+  padding:22px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.logo { font-size:25px; font-weight:900; letter-spacing:3px; }
+header span { color:#c5f0d1; letter-spacing:2px; font-size:12px; }
+main { max-width:1200px; margin:auto; padding:30px 18px; }
+.intro { text-align:center; margin-bottom:25px; }
+.intro small { color:#24804e; font-weight:bold; letter-spacing:3px; }
+h1 { font-size:clamp(30px,5vw,48px); margin:10px 0; color:#073b2b; }
+.intro p { color:#62776b; line-height:1.6; }
+
+.controls {
+  display:flex; justify-content:center; gap:10px;
+  flex-wrap:wrap; margin:20px 0;
+}
+button {
+  border:0; cursor:pointer; font-weight:bold;
+  border-radius:25px; padding:11px 17px;
+}
+.toggle { background:#dcebe0; color:#174a32; }
+.toggle.active { background:#0d7046; color:white; }
+
+.layout {
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:22px;
+}
+.card {
+  background:white; border-radius:22px;
+  overflow:hidden; box-shadow:0 12px 35px #173b2b15;
+}
+.card-title {
+  padding:17px 20px; display:flex;
+  justify-content:space-between; align-items:center;
+}
+.stage {
+  min-height:570px; position:relative;
+  background:radial-gradient(circle at 50% 40%,#32875b,#075037 65%,#04291e);
+  display:flex; justify-content:center; align-items:center;
+  overflow:hidden;
+}
+.stage:before {
+  content:""; position:absolute; width:420px; height:420px;
+  border:1px solid #ffffff40; border-radius:50%;
+}
+.stage:after {
+  content:""; position:absolute; width:500px; height:500px;
+  border:1px solid #ffffff25; border-radius:50%;
+}
+.player {
+  position:relative; width:280px; height:460px;
+  z-index:2; filter:drop-shadow(12px 18px 10px #001c1266);
+  transform:perspective(900px) rotateY(-7deg);
+}
+.part { cursor:pointer; transition:.2s; }
+.part:hover { filter:brightness(1.2) drop-shadow(0 0 7px #ffe58c); }
+.head {
+  position:absolute; width:76px; height:91px;
+  left:101px; top:10px; border-radius:45% 45% 43% 43%;
+  background:linear-gradient(100deg,#8e4d2d,#e3a276 55%,#9c5736);
+  box-shadow:inset -10px -4px 12px #542b24;
+}
+.hair {
+  position:absolute; left:98px; top:5px; width:82px; height:38px;
+  border-radius:50% 50% 25% 25%;
+  background:linear-gradient(90deg,#15130f,#51402c,#17130f);
+  z-index:2;
+}
+.neck {
+  position:absolute; top:87px; left:123px; width:32px; height:35px;
+  background:linear-gradient(90deg,#8e4d2d,#d99b70);
+}
+.body {
+  position:absolute; left:68px; top:111px; width:142px; height:165px;
+  background:linear-gradient(100deg,#b83d17,#ff8c32 48%,#a83212);
+  clip-path:polygon(20% 0,80% 0,100% 20%,88% 100%,12% 100%,0 20%);
+  border-radius:22px;
+}
+.number {
+  position:absolute; top:162px; left:115px;
+  color:white; font-size:34px; font-weight:900; z-index:3;
+}
+.arm {
+  position:absolute; top:125px; width:43px; height:150px;
+  border-radius:25px;
+  background:linear-gradient(90deg,#914c2c,#d99b70,#9a593a);
+}
+.arm.left { left:35px; transform:rotate(13deg); }
+.arm.right { right:25px; transform:rotate(-24deg); }
+.shorts {
+  position:absolute; top:260px; left:76px; width:126px; height:85px;
+  background:linear-gradient(90deg,#142b50,#34527c,#101e3b);
+  clip-path:polygon(0 0,100% 0,90% 100%,54% 100%,50% 38%,43% 100%,8% 100%);
+}
+.leg {
+  position:absolute; top:330px; width:43px; height:105px;
+  background:linear-gradient(90deg,#9a5738,#e1a078,#9a5738);
+  border-radius:15px;
+}
+.leg.left { left:91px; }
+.leg.right { left:148px; }
+.sock {
+  position:absolute; top:365px; width:42px; height:70px;
+  background:linear-gradient(90deg,#e6e8dc,#fff,#b7c8bb);
+  border-radius:8px;
+}
+.sock.left { left:91px; }
+.sock.right { left:148px; }
+.shoe {
+  position:absolute; top:420px; width:65px; height:27px;
+  background:linear-gradient(90deg,#111,#444,#111);
+  border-radius:15px 25px 9px 8px;
+}
+.shoe.left { left:69px; }
+.shoe.right { left:140px; }
+.glove {
+  position:absolute; width:43px; height:38px;
+  background:linear-gradient(120deg,#f2bd3f,#ffe69c,#a96d12);
+  border-radius:12px; z-index:4;
+}
+.glove.left { left:27px; top:248px; }
+.glove.right { right:12px; top:245px; }
+
+.stick {
+  position:absolute; width:13px; height:370px;
+  left:235px; top:55px;
+  border-radius:10px;
+  background:linear-gradient(90deg,#6a3e20,#e5c28a,#82552a);
+  transform:rotate(-10deg);
+}
+.stick:after {
+  content:""; position:absolute; bottom:-4px; right:-20px;
+  width:32px; height:16px; border:9px solid #d7b47b;
+  border-top:0; border-left:0; border-radius:0 0 25px 0;
+  transform:rotate(10deg);
+}
+.ball {
+  position:absolute; width:27px; height:27px;
+  left:20px; bottom:55px; border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,white,#e9eee8 45%,#899b8e);
+  box-shadow:3px 6px 9px #001b12;
+}
+.caption {
+  position:absolute; bottom:15px; color:white;
+  font-size:11px; letter-spacing:3px; z-index:4;
+}
+.info { padding:25px; }
+.label { color:#268052; font-size:11px; letter-spacing:2px; font-weight:bold; }
+.info h2 { font-size:29px; margin:10px 0; color:#073b2b; }
+.info p { color:#63766b; line-height:1.7; }
+.fact {
+  background:#f0f7f1; border-left:4px solid #e5b849;
+  border-radius:9px; padding:15px; line-height:1.6;
+  margin:18px 0;
+}
+.iks {
+  background:#fff7e4; border-left:4px solid #d9a32e;
+  border-radius:9px; padding:15px; line-height:1.6;
+}
+.parts { display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+.parts button { background:#eaf2eb; color:#175138; }
+.parts button:hover { background:#0b7046; color:white; }
+
+footer { text-align:center; padding:25px; color:#718278; }
+
+/* Popup */
+.overlay {
+  display:none; position:fixed; inset:0; z-index:10;
+  background:#001c15c9; justify-content:center; align-items:center;
+  padding:18px;
+}
+.overlay.show { display:flex; }
+.popup {
+  width:min(540px,100%); max-height:90vh; overflow:auto;
+  background:white; border-radius:22px; padding:25px;
+  box-shadow:0 20px 70px #0008; position:relative;
+  animation:appear .25s ease;
+}
+@keyframes appear {
+  from { opacity:0; transform:translateY(20px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.close {
+  position:absolute; right:17px; top:15px;
+  background:#e9f1eb; font-size:20px; padding:7px 13px;
+}
+.popup h2 { color:#075035; margin-top:12px; }
+.popup h3 { color:#176c45; margin-bottom:5px; }
+.popup p { color:#5c7064; line-height:1.65; }
+.popup-icon { font-size:42px; margin-top:15px; }
+@media(max-width:760px) {
+  .layout { grid-template-columns:1fr; }
+  .stage { min-height:520px; }
+  .info { min-height:350px; }
+  header { justify-content:center; text-align:center; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">🏑 HOCKEYVERSE</div>
+  <span>INDIAN HOCKEY • KNOWLEDGE • CULTURE</span>
+</header>
+
+<main>
+  <section class="intro">
+    <small>INTERACTIVE 3D-STYLE EXPERIENCE</small>
+    <h1>Explore the World of Hockey</h1>
+    <p>Meet the players, explore their equipment and discover the connection between sports, science and Indian Knowledge Systems.</p>
+  </section>
+
+  <div class="controls">
+    <button class="toggle active" onclick="setPlayer('male',this)">Male Player</button>
+    <button class="toggle" onclick="setPlayer('female',this)">Female Player</button>
+  </div>
+
+  <section class="layout">
+    <div class="card">
+      <div class="card-title">
+        <b>PLAYER 07 • FIELD HOCKEY</b>
+        <span style="font-size:12px;color:#718278">Tap an item</span>
+      </div>
+
+      <div class="stage">
+        <div class="player" id="player">
+          <div class="stick part" onclick="showItem('stick')" title="Hockey stick"></div>
+          <div class="hair"></div>
+          <div class="head part" onclick="showItem('player')"></div>
+          <div class="neck"></div>
+          <div class="body part" onclick="showItem('jersey')"></div>
+          <div class="number">07</div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="glove left part" onclick="showItem('gloves')"></div>
+          <div class="glove right part" onclick="showItem('gloves')"></div>
+          <div class="shorts part" onclick="showItem('shorts')"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+          <div class="sock left part" onclick="showItem('guards')"></div>
+          <div class="sock right part" onclick="showItem('guards')"></div>
+          <div class="shoe left part" onclick="showItem('shoes')"></div>
+          <div class="shoe right part" onclick="showItem('shoes')"></div>
+          <div class="ball part" onclick="showItem('ball')"></div>
+        </div>
+        <div class="caption">TAP THE EQUIPMENT TO EXPLORE</div>
+      </div>
+    </div>
+
+    <aside class="card info">
+      <div class="label" id="infoLabel">WELCOME TO HOCKEYVERSE</div>
+      <h2 id="infoTitle">Meet the Player</h2>
+      <p id="infoText">Select any equipment item to learn its purpose, materials and interesting facts.</p>
+      <div class="fact" id="infoFact">
+        🏑 Field hockey is a team sport played with curved sticks and a hard ball.
+      </div>
+      <div class="iks" id="infoIks">
+        <b>🇮🇳 IKS CONNECTION</b>
+        <p>Indian Knowledge Systems value physical education, discipline, teamwork and the development of body and mind.</p>
+      </div>
+      <div class="parts">
+        <button onclick="showItem('stick')">Stick</button>
+        <button onclick="showItem('ball')">Ball</button>
+        <button onclick="showItem('jersey')">Jersey</button>
+        <button onclick="showItem('gloves')">Gloves</button>
+        <button onclick="showItem('shoes')">Shoes</button>
+        <button onclick="showItem('guards')">Shin Guards</button>
+        <button onclick="showItem('shorts')">Shorts</button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer>HOCKEYVERSE • Learn the Game, Celebrate Indian Sports</footer>
+
+<div class="overlay" id="overlay" onclick="outsideClose(event)">
+  <div class="popup">
+    <button class="close" onclick="closePopup()">×</button>
+    <div class="popup-icon" id="popIcon">🏑</div>
+    <div class="label">HOCKEY EQUIPMENT GUIDE</div>
+    <h2 id="popTitle">Hockey Equipment</h2>
+    <h3>What is it?</h3>
+    <p id="popText"></p>
+    <h3>Materials and design</h3>
+    <p id="popMaterial"></p>
+    <h3>Did you know?</h3>
+    <p id="popFact"></p>
+    <div class="iks">
+      <b>🇮🇳 CONNECTION WITH INDIAN KNOWLEDGE SYSTEMS</b>
+      <p id="popIks"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = {
+ stick:{
+  icon:"🏑", title:"Field Hockey Stick",
+  text:"The hockey stick is used to dribble, control, pass and shoot the ball. It has a flat playing face and a curved head.",
+  material:"Sticks can be made from wood, fibreglass, carbon fibre or combinations of composite materials. Their shape and weight affect control and power.",
+  fact:"Players must use the permitted flat playing side of the stick to play the ball.",
+  iks:"The stick represents skill, precision and coordination. These qualities connect with the IKS emphasis on disciplined practice and mastery of physical skills."
+ },
+ ball:{
+  icon:"⚪", title:"Field Hockey Ball",
+  text:"The ball is a hard, small ball used in field hockey. Players move it using their sticks and try to score goals.",
+  material:"Match balls are commonly made with a hard plastic outer shell and a core. They may have a smooth or dimpled surface depending on the playing conditions.",
+  fact:"Under standard international rules, a field hockey ball has a circumference of 22.4–23.5 cm and a mass of 156–163 g.",
+  iks:"The ball represents focus, coordination and shared responsibility. Team members must work together to move it towards a common goal."
+ },
+ jersey:{
+  icon:"👕", title:"Team Jersey",
+  text:"A jersey is the player's team shirt. It helps identify teammates and makes the team recognisable during a match.",
+  material:"Sports jerseys commonly use lightweight, breathable synthetic fabrics that help manage moisture and allow movement.",
+  fact:"Goalkeepers wear a different-coloured shirt so that they can be distinguished from field players.",
+  iks:"A team jersey represents unity and collective identity. This connects with the Indian value of working together for a shared purpose."
+ },
+ gloves:{
+  icon:"🧤", title:"Hockey Gloves",
+  text:"Hockey gloves protect the hands from accidental impact and contact with the playing surface.",
+  material:"They commonly use padded foam, synthetic outer materials and flexible sections to support grip and movement.",
+  fact:"The amount and type of protection can vary according to the player's position and competition requirements.",
+  iks:"Gloves represent safety and preparation. IKS encourages thoughtful practice and care for the body while developing physical skills."
+ },
+ shoes:{
+  icon:"👟", title:"Hockey Shoes",
+  text:"Hockey shoes provide grip, comfort and stability when players run, stop and change direction.",
+  material:"They often have synthetic uppers, supportive cushioning and outsoles designed for the playing surface.",
+  fact:"Different surfaces require different types of shoe grip. Players should use footwear suitable for their field.",
+  iks:"Footwork and balance are important in many Indian physical traditions. Hockey shoes support stability, movement and controlled practice."
+ },
+ guards:{
+  icon:"🦵", title:"Shin Guards and Socks",
+  text:"Shin guards protect the lower legs. Long socks help cover and hold the guards in position.",
+  material:"Shin guards commonly use a hard protective shell with cushioning inside. Sports socks are generally made from knitted fabric blends.",
+  fact:"Protective gear helps reduce the risk of injury from accidental contact with the ball or stick.",
+  iks:"This equipment highlights prevention and care for the body. It connects with the broader IKS idea of maintaining physical wellbeing."
+ },
+ shorts:{
+  icon:"🩳", title:"Sports Shorts",
+  text:"Sports shorts allow players to run, bend and turn comfortably during a match.",
+  material:"They are usually made from lightweight, breathable and flexible sports fabric.",
+  fact:"Freedom of movement is important because hockey involves quick changes of direction and a low playing stance.",
+  iks:"The shorts support freedom of movement and physical readiness, connecting with the value of developing strength, flexibility and coordination."
+ },
+ player:{
+  icon:"🏃", title:"The Hockey Player",
+  text:"A field hockey player uses speed, skill, teamwork and decision-making to help their team.",
+  material:"A player wears a team uniform, suitable footwear and protective equipment appropriate to their role.",
+  fact:"Field hockey has 11 players per team on the field during standard outdoor play, including the goalkeeper.",
+  iks:"Indian Knowledge Systems recognise the importance of physical education, discipline, concentration and balanced development of body and mind."
+ }
+};
+
+function showItem(key) {
+ const item=data[key];
+ if(!item) return;
+ document.getElementById("infoLabel").textContent="DISCOVER • "+key.toUpperCase();
+ document.getElementById("infoTitle").textContent=item.title;
+ document.getElementById("infoText").textContent=item.text;
+ document.getElementById("infoFact").textContent="💡 "+item.fact;
+ document.getElementById("infoIks").innerHTML="<b>🇮🇳 IKS CONNECTION</b><p>"+item.iks+"</p>";
+
+ document.getElementById("popIcon").textContent=item.icon;
+ document.getElementById("popTitle").textContent=item.title;
+ document.getElementById("popText").textContent=item.text;
+ document.getElementById("popMaterial").textContent=item.material;
+ document.getElementById("popFact").textContent=item.fact;
+ document.getElementById("popIks").textContent=item.iks;
+
+ document.getElementById("overlay").classList.add("show");
+}
+
+function closePopup() {
+ document.getElementById("overlay").classList.remove("show");
+}
+function outsideClose(event) {
+ if(event.target.id==="overlay") closePopup();
+}
+function setPlayer(type,button) {
+ document.querySelectorAll(".toggle").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ const player=document.getElementById("player");
+ player.style.transform=type==="female"
+  ?"perspective(900px) rotateY(7deg) scaleX(.94)"
+  :"perspective(900px) rotateY(-7deg) scaleX(1)";
+ document.querySelector(".number").textContent=type==="female"?"09":"07";
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape") closePopup();
+});
+</script>
+</body>
+</html>
